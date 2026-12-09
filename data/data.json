@@ -61,5 +61,96 @@
         "price":59.99,
         "imageFilename":"RDR2.png",
         "genre":"Action"
+    },
+    {
+        "Title":"Resident Evil 4 Remake",
+        "description":"A remake of the classic survival horror game, where Leon S. Kennedy must rescue the U.S. President's daughter from a mysterious cult in rural Spain.",
+        "company":"Capcom",
+        "date":"2023-03-24",    
+        "price":69.99,
+        "imageFilename":"residentevil4.png",
+        "genre":"Action"
+    },
+    {
+        "Title": "Hollow Knight",
+        "description": "A challenging action-adventure game set in a vast, ruined kingdom of insects and heroes, where players explore, fight, and uncover the secrets of Hallownest.",
+        "company": "Team Cherry",
+        "date": "2017-02-24",
+        "price": 14.99,
+        "imageFilename": "hollowknight.png",
+        "genre": "Action"
+    },
+    {
+        "Title": "Final Fantasy VII",
+        "description": "Follows Cloud Strife, a mercenary who joins an eco-terrorist group to stop a megacorporation from exploiting the planet's life essence.",
+        "company": "Square Enix",
+        "date": "1997-01-31",
+        "price": 19.99,
+        "imageFilename": "finalfantasy.png",
+        "genre": "Role-playing / RPG" 
+    },
+    {
+        "Title": "Super Mario Bros Wonder",
+        "description": "A new entry in the Super Mario series, featuring innovative power-ups, colorful worlds, and cooperative gameplay for up to four players.",
+        "company": "Nintendo",
+        "date": "2023-04-05",
+        "price": 59.99,
+        "imageFilename": "mariowonder.png",
+        "genre": "Platformer"  
+    },
+    {
+        "Title": "Rythm Heaven Groove",
+        "description": "A rhythm-based game where players tap, flick, and slide to the beat of catchy tunes, featuring a variety of quirky mini-games.",
+        "company": "Nintendo", 
+        "date": "2023-04-05",
+        "price": 59.99,
+        "imageFilename": "rythmheaven.png",
+        "genre": "Rhythm"
+    },
+    {
+        "Title" :"The Legend of Zelda: Ocarina of Time",
+        "description": "A remake of the classic zelda game, where Link must travel through time to stop Ganondorf and save Hyrule.",
+        "company": "Nintendo",
+        "date": "1998-11-21",
+        "price": 19.99,
+        "imageFilename": "zeldaoot.png",
+        "genre": "Action"
+    },
+    {
+        "Title":"Subnautica",
+        "description":"An open-world survival game set in an alien ocean planet, where players must explore, gather resources, and survive against the planet's unique wildlife.",
+        "company":"Unknown Worlds Entertainment",
+        "date":"2018-01-23",
+        "price":29.99,
+        "imageFilename":"subnautica.png",
+        "genre":"Action"
+    },
+    {
+        "Title": "The Binding of Isaac",
+        "description": "A roguelike dungeon crawler where players control Isaac, a young boy, as he navigates procedurally generated levels filled with monsters, power-ups, and challenging bosses.",
+        "company": "Edmund McMillen",
+        "date": "2011-09-22",
+        "price": 9.99,
+        "imageFilename": "tboi.png",
+        "genre": "Action"
+    },
+    {
+        "Title": "Undertale",
+        "description": "An indie RPG where players control a child who has fallen into the Underground, a world inhabited by monsters, and must navigate through it while making choices that affect the story and its outcome.",
+        "company": "Toby Fox",
+        "date": "2013-09-17",
+        "price": 9.99,
+        "imageFilename": "undertale.png",
+        "genre": "RPG"
+    },
+    {
+        "Title": "Until Then",
+        "description": "A narrative-driven adventure game where players explore a mysterious world, solve puzzles, and uncover the story of a young girl searching for her lost brother.",
+        "company": "Unknown Worlds Entertainment",
+        "date": "2023-04-05",
+        "price": 29.99,
+        "imageFilename": "untilthen.png",
+        "genre": "Adventure"
     }
+    
 ]
