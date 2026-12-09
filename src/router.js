@@ -83,7 +83,7 @@ async function validatePost(data,currentId = null) {
     return errors;
 }
 // Number of games shown on each page of the main page
-const POSTS_PER_PAGE = 6;
+const POSTS_PER_PAGE = 100;
 
 // Genres offered as filter buttons (value is what the form stores in the database)
 const GENRES = [
