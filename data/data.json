@@ -131,7 +131,7 @@
         "company": "Edmund McMillen",
         "date": "2011-09-22",
         "price": 9.99,
-        "imageFilename": "tboi.png",
+        "imageFilename": "thebindingofisaac.png",
         "genre": "Action"
     },
     {
@@ -141,7 +141,7 @@
         "date": "2013-09-17",
         "price": 9.99,
         "imageFilename": "undertale.png",
-        "genre": "RPG"
+        "genre": "Role-playing / RPG"
     },
     {
         "Title": "Until Then",
@@ -151,6 +151,15 @@
         "price": 29.99,
         "imageFilename": "untilthen.png",
         "genre": "Adventure"
+    },
+    {
+        "Title": "The Witcher 3: Wild Hunt",
+        "description": "An open-world action RPG where players control Geralt of Rivia, a monster hunter, as he navigates a war-torn world filled with political intrigue, dangerous creatures, and moral choices.",
+        "company": "CD Projekt",
+        "date": "2015-05-19",
+        "price": 39.99,
+        "imageFilename": "thewitcher.png",
+        "genre": "Role-playing / RPG"
     }
     
 ]
