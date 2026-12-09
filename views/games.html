@@ -1,0 +1,24 @@
+{{#posts}}
+                <div class="col mb-5">
+                    <div class="card h-100">
+                        <!-- Product image-->
+                        {{#imageFilename}}
+                        <img class="card-img-top" src="/post/{{_id}}/image" alt="{{Title}}" />
+                        {{/imageFilename}}
+                        <!-- Product details-->
+                        <div class="card-body p-4">
+                            <div class="text-center">
+                                <!-- Product name-->
+                                <h5 class="fw-bolder">{{Title}}</h5>
+                                <!-- Product price-->
+                                <strong>Price:</strong> ${{price}}
+                            </div>
+                        </div>
+                        <!-- Product actions-->
+                        <div class="card-footer p-4 pt-0 border-top-0 bg-transparent">
+                            <div class="text-center"><a class="btn btn-outline-dark mt-auto" href="/post/{{_id}}">More
+                                    info</a></div>
+                        </div>
+                    </div>
+                </div>
+{{/posts}}
