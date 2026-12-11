@@ -83,7 +83,7 @@ async function validatePost(data,currentId = null) {
     return errors;
 }
 // Number of games shown on each page of the main page
-const POSTS_PER_PAGE = 100;
+const POSTS_PER_PAGE = 6;
 
 // Genres offered as filter buttons (value is what the form stores in the database)
 const GENRES = [
@@ -203,6 +203,7 @@ router.get('/', async (req, res) => {
 
     res.render('index', {
         posts,
+        page,
         search,
         genre,
         genres,
@@ -432,3 +433,24 @@ router.get('/post/:id/review/:reviewId/image', async (req, res) => {
     res.download(board.UPLOADS_FOLDER + '/' + review.imageFilename);
 });
 
+// Devuelve las tarjetas de UNA página de juegos (para el botón "Load More")
+router.get('/games', async (req, res) => {
+
+    const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+    const genre = typeof req.query.genre === 'string' ? req.query.genre.trim() : '';
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+
+    const total = await board.countPosts({ search, genre });
+    const posts = await board.getPostsPage({
+        search,
+        genre,
+        skip: (page - 1) * POSTS_PER_PAGE,
+        limit: POSTS_PER_PAGE
+    });
+
+    // Renderizamos games.html a texto (sin enviarlo) para meterlo en un JSON
+    res.render('games', { posts }, (err, html) => {
+        if (err) return res.status(500).json({ error: err.message });
+        res.json({ html, hasMore: page * POSTS_PER_PAGE < total });
+    });
+});
