@@ -59,16 +59,48 @@ function check(input, validator) {
     return !message;
 }
 
+// ---------- Título duplicado (AJAX) ----------
+
+// Id del juego que se está editando (vacío si es uno nuevo)
+const currentId = form.dataset.id || '';
+
+// Pregunta al servidor si ya existe otro juego con ese título
+async function titleIsTaken(title) {
+    const params = new URLSearchParams({ title, id: currentId });
+    const response = await fetch('/post/check-title?' + params);
+    const data = await response.json();
+    return !data.available;
+}
+
+// Comprueba el título: primero el formato y luego, con AJAX, si está repetido.
+// Devuelve true si es válido
+async function checkTitle() {
+    const input = form.Title;
+    if (!check(input, validateTitle)) return false;
+
+    try {
+        if (await titleIsTaken(input.value.trim())) {
+            showFieldError(input, 'Ya existe un juego con ese título.');
+            return false;
+        }
+    } catch (error) {
+        // Si falla la consulta no bloqueamos al usuario: el servidor lo vuelve a comprobar al guardar
+        console.error('No se pudo comprobar el título', error);
+    }
+    return true;
+}
+
 // ---------- Al pulsar Save ----------
 form.addEventListener('submit',async (event) => {
     event.preventDefault(); // Evita el envío por defecto para poder validar primero
 
     const results = [
-        check(form.Title, validateTitle),
+        await checkTitle(),
         check(form.company, validateCompany),
         check(form.date, validateDate),
         check(form.price, validatePrice),
-        check(form.description, validateDescription)
+        check(form.description, validateDescription),
+        check(form.image, validateImage)
     ];
 
     // Si algún campo falla, no se envía el formulario
@@ -88,3 +120,4 @@ form.company.addEventListener('input', () => check(form.company, validateCompany
 form.date.addEventListener('change', () => check(form.date, validateDate));
 form.price.addEventListener('input', () => check(form.price, validatePrice));
 form.description.addEventListener('input', () => check(form.description, validateDescription));
+form.image.addEventListener('change', () => check(form.image, validateImage));
