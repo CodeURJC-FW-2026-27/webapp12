@@ -60,7 +60,9 @@ function check(input, validator) {
 }
 
 // ---------- Al pulsar Save ----------
-form.addEventListener('submit', (event) => {
+form.addEventListener('submit',async (event) => {
+    event.preventDefault(); // Evita el envío por defecto para poder validar primero
+
     const results = [
         check(form.Title, validateTitle),
         check(form.company, validateCompany),
@@ -71,13 +73,17 @@ form.addEventListener('submit', (event) => {
 
     // Si algún campo falla, no se envía el formulario
     if (!results.every(Boolean)) {
-        event.preventDefault();
         form.querySelector('.is-invalid')?.focus();
+        return;
     }
+    form.submit(); // Todos los campos son válidos, se envía el formulario
 });
 
 // ---------- Validación mientras el usuario escribe ----------
-form.Title.addEventListener('blur', () => check(form.Title, validateTitle));
+form.Title.addEventListener('blur', checkTitle);)
+form.Title.addEventListener('input', () => {
+    if (form.Title.classList.contains('is-invalid')) checkTitle();
+});
 form.company.addEventListener('input', () => check(form.company, validateCompany));
 form.date.addEventListener('change', () => check(form.date, validateDate));
 form.price.addEventListener('input', () => check(form.price, validatePrice));
