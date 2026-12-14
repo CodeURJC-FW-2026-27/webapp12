@@ -219,6 +219,18 @@ router.get('/', async (req, res) => {
     });
 });
 
+// AJAX check used by the form: tells if a title is free (id = game being edited, if any)
+router.get('/post/check-title', async (req, res) => {
+
+    const title = typeof req.query.title === 'string' ? req.query.title.trim() : '';
+    const id = typeof req.query.id === 'string' ? req.query.id : '';
+
+    const existing = title ? await board.getPostByTitle(title) : null;
+    const available = !existing || existing._id.toString() === id;
+
+    res.json({ available });
+});
+
 // new game form
 router.get('/post/new', (req, res) => {
 
