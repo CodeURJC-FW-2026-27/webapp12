@@ -80,7 +80,7 @@ form.addEventListener('submit',async (event) => {
 });
 
 // ---------- Validación mientras el usuario escribe ----------
-form.Title.addEventListener('blur', checkTitle);)
+form.Title.addEventListener('blur', checkTitle);
 form.Title.addEventListener('input', () => {
     if (form.Title.classList.contains('is-invalid')) checkTitle();
 });
