@@ -44,7 +44,15 @@ function validateDescription() {
     return (length < 20 || length > 500)
         ? 'La descripción debe tener entre 20 y 500 caracteres.' : '';
 }
+
+function validateImage() {
+    const file = form.image.files[0];
+    const isNewGame=form.action.endsWith('/post/new');   
+    if(!file)return isNewGame?'La imagen es obligatoria.':'';
+    return file.type.startsWith('image/') ? '' : 'El archivo debe ser una imagen.';
+}
 // Aplica un validador a un campo y pinta el resultado. Devuelve true si es válido
+
 function check(input, validator) {
     const message = validator();
     message ? showFieldError(input, message) : showFieldOk(input);
