@@ -132,9 +132,9 @@ async function sendForm() {
             window.location.href = data.redirect;   // éxito: vamos a la página del juego
             return;
         }
-        console.log('Error del servidor:', data.errors);   // el cuadro de diálogo llega en el siguiente punto
-    } catch (error) {
-        console.log('No se pudo enviar el formulario', error);
+        showServerErrors(data.errors || ['Ha ocurrido un error en el servidor. Inténtalo de nuevo.']);
+        } catch (error) {
+        showServerErrors(['No se ha podido conectar con el servidor. Inténtalo de nuevo.']);
     }
 
     setSending(false);
