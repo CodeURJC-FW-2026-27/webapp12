@@ -126,7 +126,7 @@ async function savePost(req, res) {
 
     if (errors.length > 0) {
         await removeUpload(req.file?.filename);
-        if (isAjax(re)) res.status(400).json({ errors });
+        if (isAjax(req)) return res.status(400).json({ errors });
         return showError(res, errors, formUrl, 'Volver al formulario');
     }
 
