@@ -59,7 +59,10 @@
                 {{#isEdit}}<div class="form-text">Leave empty to keep the current image.</div>{{/isEdit}}
             </div>
 
-            <button type="submit" class="btn btn-outline-dark">Save</button>
+            <button type="submit" id="save-button" class="btn btn-outline-dark">
+               <span class="spinner-border spinner-border-sm d-none" id="save-spinner" role="status" aria-hidden="true"></span>
+               <span id="save-text">Save</span>
+            </button>
             <a href="{{cancelUrl}}" class="btn btn-outline-secondary">Cancel</a>
 
           </form>
