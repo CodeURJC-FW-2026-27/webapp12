@@ -145,8 +145,7 @@ form.addEventListener('submit',async (event) => {
         form.querySelector('.is-invalid')?.focus();
         return;
     }
-    form.submit(); // Todos los campos son válidos, se envía el formulario
-});
+    await sendForm();   // Todos los campos son válidos: se envía con AJAX});
 
 // ---------- Validación mientras el usuario escribe ----------
 form.Title.addEventListener('blur', checkTitle);
