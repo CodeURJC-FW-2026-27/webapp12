@@ -90,6 +90,18 @@ async function checkTitle() {
     return true;
 }
 
+// ---------- Envío con AJAX ----------
+const saveButton = document.getElementById('save-button');
+const saveSpinner = document.getElementById('save-spinner');
+const saveText = document.getElementById('save-text');
+
+// Muestra u oculta el spinner y bloquea el botón mientras se espera al servidor
+function setSending(sending) {
+    saveButton.disabled = sending;
+    saveSpinner.classList.toggle('d-none', !sending);
+    saveText.textContent = sending ? 'Saving...' : 'Save';
+}
+
 // ---------- Al pulsar Save ----------
 form.addEventListener('submit',async (event) => {
     event.preventDefault(); // Evita el envío por defecto para poder validar primero
