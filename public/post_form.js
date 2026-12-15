@@ -102,6 +102,20 @@ function setSending(sending) {
     saveText.textContent = sending ? 'Saving...' : 'Save';
 }
 
+
+const errorModal = new bootstrap.Modal(document.getElementById('error-modal'));
+const errorList = document.getElementById('error-list');
+// Abre el cuadro con la lista de errores que ha devuelto el servidor
+function showServerErrors(messages) {
+    errorList.innerHTML = '';
+    for (const message of messages) {
+        const item = document.createElement('li');
+        item.textContent = message;
+        errorList.appendChild(item);
+    }
+    errorModal.show();
+}
+
 // Envía el formulario con fetch
 async function sendForm() {
     setSending(true);
