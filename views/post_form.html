@@ -89,6 +89,25 @@
     </div>
 </div>
 
+
+<!-- Dialog shown when the server returns an error -->
+<div class="modal fade" id="error-modal" tabindex="-1" aria-labelledby="error-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger" id="error-modal-title">The game could not be saved</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="mb-0" id="error-modal-list"></ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="/post_form.js"></script>
 
 {{> footer}}
