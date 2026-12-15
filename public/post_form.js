@@ -146,7 +146,7 @@ form.addEventListener('submit',async (event) => {
         return;
     }
     await sendForm();   // Todos los campos son válidos: se envía con AJAX});
-
+});
 // ---------- Validación mientras el usuario escribe ----------
 form.Title.addEventListener('blur', checkTitle);
 form.Title.addEventListener('input', () => {
