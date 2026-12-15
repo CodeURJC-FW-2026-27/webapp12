@@ -108,6 +108,12 @@ function buildUrl({ search, genre, page }) {
     const query = params.toString();
     return query ? '/?' + query : '/';
 }
+
+// El cliente envía esta cabecera cuando envía el formulario mediante AJAX (fetch)
+function isAjax(req) {
+
+    return req.get('X-Requested-With') === 'fetch';
+}
 // Saves a game: serves both for creating (without id) and editing (with id)
 async function savePost(req, res) {
 
