@@ -147,6 +147,7 @@ async function savePost(req, res) {
         if (req.file) fields.imageFilename = req.file.filename;
 
         const result = await board.addPost(fields);
+        if (isAjax(req)) return res.json({redirect: `/post/${result.insertedId}`});
 
         return showMessage(res, 'Juego creado', 'El juego ha sido creado correctamente.',
             `/post/${result.insertedId}`, 'Ver el juego');
@@ -167,6 +168,7 @@ return showError(res, ['El juego no existe.'], '/', 'Ir a la página principal')
     }
 
     await board.updatePost(id, fields);
+    if (isAjax(req)) return res.json({ redirect: `/post/${id}` });
 
     showMessage(res, 'Juego actualizado', 'El juego ha sido actualizado correctamente.',
         `/post/${id}`, 'Volver al juego');
