@@ -102,6 +102,31 @@ function setSending(sending) {
     saveText.textContent = sending ? 'Saving...' : 'Save';
 }
 
+// Envía el formulario con fetch
+async function sendForm() {
+    setSending(true);
+
+    try {
+        const response = await fetch(form.action, {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'fetch' },
+            body: new FormData(form)
+        });
+        const data = await response.json();
+
+        if (response.ok && data.redirect) {
+            window.location.href = data.redirect;   // éxito: vamos a la página del juego
+            return;
+        }
+        console.log('Error del servidor:', data.errors);   // el cuadro de diálogo llega en el siguiente punto
+    } catch (error) {
+        console.log('No se pudo enviar el formulario', error);
+    }
+
+    setSending(false);
+}
+
+
 // ---------- Al pulsar Save ----------
 form.addEventListener('submit',async (event) => {
     event.preventDefault(); // Evita el envío por defecto para poder validar primero
