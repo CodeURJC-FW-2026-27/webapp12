@@ -135,6 +135,8 @@ async function sendForm() {
         showServerErrors(data.errors || ['Ha ocurrido un error en el servidor. Inténtalo de nuevo.']);
         } catch (error) {
         showServerErrors(['No se ha podido conectar con el servidor. Inténtalo de nuevo.']);
+    }   finally {
+        setSending(false);
     }
 
     setSending(false);
