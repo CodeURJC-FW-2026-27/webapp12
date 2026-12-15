@@ -103,17 +103,19 @@ function setSending(sending) {
 }
 
 
-const errorModal = new bootstrap.Modal(document.getElementById('error-modal'));
-const errorList = document.getElementById('error-list');
-// Abre el cuadro con la lista de errores que ha devuelto el servidor
+// Abre el cuadro de diálogo de Bootstrap con la lista de errores del servidor
 function showServerErrors(messages) {
-    errorList.innerHTML = '';
+    const modalElement = document.getElementById('error-modal');
+    const list = document.getElementById('error-modal-list');
+
+    list.innerHTML = '';
     for (const message of messages) {
         const item = document.createElement('li');
         item.textContent = message;
-        errorList.appendChild(item);
+        list.appendChild(item);
     }
-    errorModal.show();
+
+    bootstrap.Modal.getOrCreateInstance(modalElement).show();
 }
 
 // Envía el formulario con fetch
