@@ -53,11 +53,17 @@
             </div>
 
             <div class="mb-3">
-                <label class="form-label" for="image">Image</label>
-                <input class="form-control" type="file" id="image" name="image" accept="image/*">
-                <div class="invalid-feedback"></div>
-                {{#isEdit}}<div class="form-text">Leave empty to keep the current image.</div>{{/isEdit}}
-            </div>
+    <label class="form-label" for="image">Image</label>
+    <div class="image-drop border border-2 rounded p-3 text-center">
+        <p class="text-muted">Drag an image here or choose a file</p>
+        <input class="form-control" type="file" id="image" name="image" accept="image/*">
+        <div class="invalid-feedback"></div>
+        <img class="image-preview img-fluid rounded mt-3 d-none" alt="Preview" style="max-height: 300px;"
+             {{#post.imageFilename}}data-current="/post/{{post._id}}/image"{{/post.imageFilename}}>
+        <button type="button" class="image-remove btn btn-sm btn-outline-danger mt-2 d-none">Remove image</button>
+        <input type="hidden" name="removeImage" value="false">
+    </div>
+</div>
 
             <button type="submit" id="save-button" class="btn btn-outline-dark">
                <span class="spinner-border spinner-border-sm d-none" id="save-spinner" role="status" aria-hidden="true"></span>
