@@ -6,7 +6,9 @@ function setupImageInput(dropArea) {
     const removeFlag = dropArea.querySelector('input[name="removeImage"]');
 
     function showPreview(source) {
-        // TODO 1: put the source in the preview and make the image and button visible
+        preview.src = source;
+        preview.classList.remove('d-none');
+        removeButton.classList.remove('d-none');
     }
 
     function hidePreview() {
@@ -20,11 +22,20 @@ function setupImageInput(dropArea) {
 
     input.addEventListener('change', () => {
         const file = input.files[0];
-        // TODO 2: if there is an image file, preview it and set removeFlag to 'false'
+        if (file && file.type.startsWith('image/')) {
+            showPreview(URL.createObjectURL(file));
+            removeFlag.value = 'false';
+        } else if (preview.dataset.current && removeFlag.value === 'false') {
+            showPreview(preview.dataset.current);
+        } else {
+            hidePreview();
+        }
     });
 
     removeButton.addEventListener('click', () => {
-        // TODO 3: empty the input, hide the preview and set removeFlag to 'true'
+       input.value = '';
+        hidePreview();
+        removeFlag.value = 'true';
     });
 }
 
