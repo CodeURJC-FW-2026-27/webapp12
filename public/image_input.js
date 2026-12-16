@@ -37,6 +37,30 @@ function setupImageInput(dropArea) {
         hidePreview();
         removeFlag.value = 'true';
     });
+
+        // Needed so the browser allows dropping here
+    dropArea.addEventListener('dragover', (event) => {
+        event.preventDefault();
+        dropArea.classList.add('border-primary');
+    });
+
+    dropArea.addEventListener('dragleave', () => {
+        dropArea.classList.remove('border-primary');
+    });
+
+    dropArea.addEventListener('drop', (event) => {
+        event.preventDefault(); // Stops the browser from opening the file
+        dropArea.classList.remove('border-primary');
+
+        const file = event.dataTransfer.files[0];
+        if (!file) return;
+
+        // Put the dropped file in the input, so it is sent with the form
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        input.files = transfer.files;
+        input.dispatchEvent(new Event('change'));
+    });
 }
 
 document.querySelectorAll('.image-drop').forEach(setupImageInput);

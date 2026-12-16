@@ -161,9 +161,12 @@ async function savePost(req, res) {
 return showError(res, ['El juego no existe.'], '/', 'Ir a la página principal');   
  }
 
-    // If a new image is uploaded, replace the previous one; otherwise, keep the current image
+        // A new image replaces the previous one; a removed image is deleted; otherwise it is kept
     if (req.file) {
         fields.imageFilename = req.file.filename;
+        await removeUpload(oldPost.imageFilename);
+    } else if (req.body.removeImage === 'true') {
+        fields.imageFilename = null;
         await removeUpload(oldPost.imageFilename);
     }
 
