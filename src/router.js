@@ -369,23 +369,24 @@ async function saveReview(req, res) {
 
     const { id: postId, reviewId } = req.params;
     const isEdit = Boolean(reviewId);
-    const detailUrl = `/post/${postId}`;
-    // The form for creating is in the game detail page; the one for editing is on its own page
-    const formUrl = isEdit ? `${detailUrl}/review/${reviewId}/edit` : detailUrl;
+    const detailUrl = /post/${postId};
+    const formUrl = isEdit ? ${detailUrl}/review/${reviewId}/edit : detailUrl;
 
     const post = await board.getPost(postId);
     const oldReview = isEdit ? await board.getReview(reviewId) : null;
 
     // The game must exist and, when editing, the review must be for that game
     if (!post || (isEdit && oldReview?.postId.toString() !== postId)) {
-        await removeUpload(req.file?.filename); // IMAGEN
+        await removeUpload(req.file?.filename);
+        if (isAjax(req)) return res.status(404).json({ errors: ['El juego o la reseña no existe.'] });
         return showError(res, ['El juego o la reseña no existe.'], '/', 'Ir a la página principal');
     }
 
     const errors = await validateReview(req.body, postId, reviewId);
 
     if (errors.length > 0) {
-        await removeUpload(req.file?.filename); // IMAGEN
+        await removeUpload(req.file?.filename);
+        if (isAjax(req)) return res.status(400).json({ errors });
         return showError(res, errors, formUrl, 'Volver al formulario');
     }
 
@@ -396,29 +397,46 @@ async function saveReview(req, res) {
         date: req.body.date.trim()
     };
 
-    // If a new image is uploaded, replace the previous one; otherwise, keep the current image
+    // A new image replaces the previous one; a removed image is deleted; otherwise it is kept
     if (req.file) {
         fields.imageFilename = req.file.filename;
         await removeUpload(oldReview?.imageFilename);
-        } else if (req.body.removeImage === 'true') {
+    } else if (req.body.removeImage === 'true') {
         fields.imageFilename = null;
         await removeUpload(oldReview?.imageFilename);
     }
 
+    // Editing: AJAX gets the updated review as JSON
     if (isEdit) {
         await board.updateReview(reviewId, fields);
+        if (isAjax(req)) return res.json({ review: { ...oldReview, ...fields } });
 
         return showMessage(res, 'Reseña actualizada', 'La reseña ha sido actualizada correctamente.',
             detailUrl, 'Volver al juego');
     }
 
-    await board.addReview({ ...fields, postId: post._id });
+    // Creating: AJAX gets the new review (with its _id) as JSON
+    const newReview = { ...fields, postId: post._id };
+    const result = await board.addReview(newReview);
+    if (isAjax(req)) return res.json({ review: { ...newReview, _id: result.insertedId } });
 
     showMessage(res, 'Reseña creada', 'La reseña ha sido creada correctamente.', detailUrl, 'Volver al juego');
 }
 
 // Create a new review for the game
 router.post('/post/:id/review/new', upload.single('image'), saveReview);
+// AJAX check used by the review form: tells if a source is free for this game
+// (reviewId = review being edited, if any)
+router.get('/post/:id/review/check-source', async (req, res) => {
+
+    const source = typeof req.query.source === 'string' ? req.query.source.trim() : '';
+    const reviewId = typeof req.query.reviewId === 'string' ? req.query.reviewId : '';
+
+    const existing = source ? await board.getReviewBySource(req.params.id, source) : null;
+    const available = !existing || existing._id.toString() === reviewId;
+
+    res.json({ available });
+});
 
 router.post('/post/:id/review/:reviewId/delete', async (req, res) => {
 
