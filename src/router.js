@@ -395,6 +395,9 @@ async function saveReview(req, res) {
     if (req.file) {
         fields.imageFilename = req.file.filename;
         await removeUpload(oldReview?.imageFilename);
+        } else if (req.body.removeImage === 'true') {
+        fields.imageFilename = null;
+        await removeUpload(oldReview?.imageFilename);
     }
 
     if (isEdit) {

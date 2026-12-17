@@ -20,10 +20,17 @@
         <textarea class="form-control" id="text" name="text" rows="4" minlength="10" maxlength="1000" required>{{review.text}}</textarea>
     </div>
 
-    <div class="col-12">
+       <div class="col-12">
         <label class="form-label" for="reviewImage">Image (optional)</label>
-        <input class="form-control" type="file" id="reviewImage" name="image" accept="image/*">
-                {{#isEdit}}<div class="form-text">Leave empty to keep the current image.</div>{{/isEdit}}
+        <div class="image-drop border border-2 rounded p-3 text-center">
+            <p class="text-muted">Drag an image here or choose a file</p>
+            <input class="form-control" type="file" id="reviewImage" name="image" accept="image/*">
+            <div class="invalid-feedback"></div>
+            <img class="image-preview img-fluid rounded mt-3 d-none" alt="Preview" style="max-height: 250px;"
+                 {{#review.imageFilename}}data-current="/post/{{review.postId}}/review/{{review._id}}/image"{{/review.imageFilename}}>
+            <button type="button" class="image-remove btn btn-sm btn-outline-danger mt-2 d-none">Remove image</button>
+            <input type="hidden" name="removeImage" value="false">
+        </div>
     </div>
 
     <div class="col-12">
