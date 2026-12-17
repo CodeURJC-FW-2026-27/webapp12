@@ -369,8 +369,8 @@ async function saveReview(req, res) {
 
     const { id: postId, reviewId } = req.params;
     const isEdit = Boolean(reviewId);
-    const detailUrl = /post/${postId};
-    const formUrl = isEdit ? ${detailUrl}/review/${reviewId}/edit : detailUrl;
+    const detailUrl = '/post/' + postId;
+    const formUrl = isEdit ? detailUrl + '/review/' + reviewId + '/edit' : detailUrl;
 
     const post = await board.getPost(postId);
     const oldReview = isEdit ? await board.getReview(reviewId) : null;
