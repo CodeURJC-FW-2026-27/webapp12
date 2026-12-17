@@ -280,20 +280,25 @@ router.get('/post/:id/edit', async (req, res) => {
 router.post('/post/:id/edit', upload.single('image'), savePost);
 router.post('/post/:id/delete', async (req, res) => {
 
-    let post = await board.deletePost(req.params.id);
+    const post = await board.deletePost(req.params.id);
 
-    // if the game had an image, we also delete the file from uploads
-    if (post) {
-    await removeUpload(post.imageFilename);
-}
-
-     // If the game had reviews, we delete them and their images as well
-    if (post) {
-        const oldReviews = await board.deleteReviewsByPost(req.params.id);
-        for (const review of oldReviews) {
-            await removeUpload(review.imageFilename);
-        }
+    // If the game does not exist, we return an error
+    if (!post) {
+        if (isAjax(req)) return res.status(404).json({ errors: ['El juego no existe.'] });
+        return showError(res, ['El juego no existe.'], '/', 'Ir a la página principal');
     }
+
+    // Delete the image of the game
+    await removeUpload(post.imageFilename);
+
+    // Delete its reviews and their images
+    const oldReviews = await board.deleteReviewsByPost(req.params.id);
+    for (const review of oldReviews) {
+        await removeUpload(review.imageFilename);
+    }
+
+    // AJAX: we tell the browser where to go (main page)
+    if (isAjax(req)) return res.json({ redirect: '/' });
 
     showMessage(res, 'Juego eliminado', 'El juego ha sido eliminado correctamente.', '/', 'Ir a la página principal');
 });

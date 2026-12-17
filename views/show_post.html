@@ -23,10 +23,10 @@
                 <a href="/" class="btn btn-secondary">Back to Store</a>
                 <a href="/post/{{post._id}}/edit" class="btn btn-primary">Edit Game</a>
 
-                <!-- Delete is a POST form to avoid deleting data with a simple link -->
-                <form action="/post/{{post._id}}/delete" method="post">
-                    <button type="submit" class="btn btn-danger">Delete Game</button>
-                </form>
+                <!-- Opens the confirmation dialog; the deletion is done with AJAX in show_post.js -->
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#delete-modal">
+                    Delete Game
+                </button>
             </div>
         </div>
     </div>
@@ -73,7 +73,46 @@
         </div>
     </section>
 </main>
-
+<!-- Confirm delete dialog -->
+<div class="modal fade" id="delete-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Borrar juego</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                ¿Seguro que quieres borrar <strong>{{post.Title}}</strong>? Se borrarán también sus reseñas.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" id="confirm-delete-button" data-url="/post/{{post._id}}/delete">
+                    <span class="spinner-border spinner-border-sm d-none" id="delete-spinner" role="status" aria-hidden="true"></span>
+                    <span id="delete-text">Sí, borrar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Error dialog (shared by the whole detail page) -->
+<div class="modal fade" id="error-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger" id="error-modal-title">Ha ocurrido un error</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <ul class="mb-0" id="error-modal-list"></ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/image_input.js"></script>
+<script src="/show_post.js"></script>
 
 {{> footer}}
