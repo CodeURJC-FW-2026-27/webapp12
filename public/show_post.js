@@ -226,6 +226,7 @@ function openReviewEditor(card, formHtml) {
 
     form.querySelector('.review-cancel').addEventListener('click', () => {
         body.innerHTML = originalHtml;
+        body.querySelector('.review-edit-button').disabled = false;   // the saved copy had it disabled
     });
 }
 
