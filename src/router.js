@@ -321,7 +321,7 @@ router.get('/post/:id/image', async (req, res) => {
 
 // ---------- Reviews (secondary entity of each game) ----------
 
-// Data needed by the review form (shared by the "new review" and the "edit review" pages)
+// Data needed by the review form (new rview form and in-place edit form, both in the detail page)
 function reviewFormData(action, review, cancelUrl) {
 
     return { action, review, cancelUrl, isEdit: Boolean(review._id) };
