@@ -9,7 +9,8 @@
                     src="/post/{{post._id}}/review/{{_id}}/image" alt="Image of the review">
                 {{/imageFilename}}
                                                 <div class="d-flex gap-2">
-                    <a href="/post/{{post._id}}/review/{{_id}}/edit" class="btn btn-primary">Edit Review</a>
+                    <button type="button" class="btn btn-primary review-edit-button"
+                            data-url="/post/{{post._id}}/review/{{_id}}/edit">Edit Review</button>
 
                     <form action="/post/{{post._id}}/review/{{_id}}/delete" method="post">
                         <button type="submit" class="btn btn-danger">Delete Review</button>

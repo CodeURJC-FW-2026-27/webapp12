@@ -416,7 +416,7 @@ async function saveReview(req, res) {
     // Editing: AJAX gets the updated review as JSON
     if (isEdit) {
         await board.updateReview(reviewId, fields);
-        if (isAjax(req)) return res.json({ review: { ...oldReview, ...fields } });
+        if (isAjax(req)) return sendReviewHtml(res, { ...oldReview, ...fields }, postId);
 
         return showMessage(res, 'Reseña actualizada', 'La reseña ha sido actualizada correctamente.',
             detailUrl, 'Volver al juego');
@@ -461,18 +461,21 @@ router.post('/post/:id/review/:reviewId/delete', async (req, res) => {
 });
 
 // Edit form, filled with the current values of the review
+// Returns the edit form of a review (HTML inside a JSON), so the detail page can edit it in place
 router.get('/post/:id/review/:reviewId/edit', async (req, res) => {
 
     const review = await board.getReview(req.params.reviewId);
 
     if (!review || review.postId.toString() !== req.params.id) {
-        return showError(res, ['La reseña no existe.'], '/', 'Ir a la página principal');
+        return res.status(404).json({ errors: ['La reseña no existe.'] });
     }
 
-    const detailUrl = `/post/${req.params.id}`;
+    const detailUrl = '/post/' + req.params.id;
+    const action = detailUrl + '/review/' + review._id + '/edit';
 
-    res.render('edit_review', {
-        reviewForm: reviewFormData(`${detailUrl}/review/${review._id}/edit`, review, detailUrl)
+    res.render('review_form', reviewFormData(action, review, detailUrl), (err, html) => {
+        if (err) return res.status(500).json({ errors: ['No se ha podido cargar el formulario.'] });
+        res.json({ html });
     });
 });
 

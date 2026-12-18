@@ -209,3 +209,44 @@ setupReviewForm(newReviewForm, (html) => {
     addReviewToList(html);
     resetReviewForm(newReviewForm);
 });
+// ---------- Edit a review in the detail page ----------
+
+// Changes the card into the edit form. Cancel restores the card, Save replaces it with the updated one
+function openReviewEditor(card, formHtml) {
+    const body = card.querySelector('.card-body');
+    const originalHtml = body.innerHTML;
+
+    body.innerHTML = formHtml;
+    const form = body.querySelector('.review-form');
+
+    setupImageInput(form.querySelector('.image-drop'));   // preview, remove and drag (image_input.js)
+    setupReviewForm(form, (html) => {
+        card.outerHTML = html;   // success: the form becomes the normal card with the new data
+    });
+
+    form.querySelector('.review-cancel').addEventListener('click', () => {
+        body.innerHTML = originalHtml;
+    });
+}
+
+// One listener for the whole list, so it also works for cards added or replaced with AJAX
+document.getElementById('reviews-list').addEventListener('click', async (event) => {
+    const editButton = event.target.closest('.review-edit-button');
+    if (!editButton) return;
+
+    editButton.disabled = true;
+    try {
+        const response = await fetch(editButton.dataset.url, { headers: { 'X-Requested-With': 'fetch' } });
+        const data = await response.json();
+
+        if (response.ok && data.html) {
+            openReviewEditor(editButton.closest('.review-card'), data.html);
+            return;
+        }
+        showServerErrors(data.errors || ['Ha ocurrido un error en el servidor.'], 'No se puede editar la reseña');
+    } catch (error) {
+        showServerErrors(['No se ha podido conectar con el servidor.'], 'No se puede editar la reseña');
+    } finally {
+        editButton.disabled = false;
+    }
+});
