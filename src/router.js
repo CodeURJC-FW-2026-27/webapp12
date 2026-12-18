@@ -363,7 +363,14 @@ async function validateReview(data, postId, currentId = null) {
 
     return errors;
 }
+// Renders one review card (views/review_item.html) and sends it inside a JSON, for AJAX
+function sendReviewHtml(res, review, postId) {
 
+    res.render('review_item', { ...review, post: { _id: postId } }, (err, html) => {
+        if (err) return res.status(500).json({ errors: ['No se ha podido mostrar la reseña.'] });
+        res.json({ html });
+    });
+}
 // Saves a review: serves both for creating (without reviewId) and editing (with reviewId)
 async function saveReview(req, res) {
 
@@ -418,7 +425,7 @@ async function saveReview(req, res) {
     // Creating: AJAX gets the new review (with its _id) as JSON
     const newReview = { ...fields, postId: post._id };
     const result = await board.addReview(newReview);
-    if (isAjax(req)) return res.json({ review: { ...newReview, _id: result.insertedId } });
+    if (isAjax(req)) return sendReviewHtml(res, { ...newReview, _id: result.insertedId }, postId);
 
     showMessage(res, 'Reseña creada', 'La reseña ha sido creada correctamente.', detailUrl, 'Volver al juego');
 }

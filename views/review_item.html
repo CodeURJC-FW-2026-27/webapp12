@@ -1,0 +1,19 @@
+<div class="card mt-3 review-card" id="review-{{_id}}">            
+    <div class="card-body">
+                <h5 class="card-title"><strong>Score:</strong> {{score}}</h5>
+                <p><strong>Source:</strong> {{source}}</p>
+                <p class="card-text">{{text}}</p>
+                <p><strong>Date:</strong> {{date}}</p>
+                                {{#imageFilename}}
+                <img class="img-fluid rounded mb-3" style="max-height: 250px;"
+                    src="/post/{{post._id}}/review/{{_id}}/image" alt="Image of the review">
+                {{/imageFilename}}
+                                                <div class="d-flex gap-2">
+                    <a href="/post/{{post._id}}/review/{{_id}}/edit" class="btn btn-primary">Edit Review</a>
+
+                    <form action="/post/{{post._id}}/review/{{_id}}/delete" method="post">
+                        <button type="submit" class="btn btn-danger">Delete Review</button>
+                    </form>
+                </div>
+            </div>
+        </div>

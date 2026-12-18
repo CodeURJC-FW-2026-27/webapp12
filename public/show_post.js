@@ -138,11 +138,11 @@ async function validateReviewForm(form) {
 }
 
 // Connects the validation to one review form
-function setupReviewForm(form) {
+function setupReviewForm(form, onSuccess) {
     form.addEventListener('submit', async (event) => {
         event.preventDefault();   // we validate first
         if (await validateReviewForm(form)) {
-            form.submit();        // TEMPORARY: in commit 5 this becomes the AJAX submit
+            await sendReviewForm(form, onSuccess);   // every field is fine: send it with AJAX
         }
     });
 
@@ -154,4 +154,58 @@ function setupReviewForm(form) {
     form.elements.image.addEventListener('change', () => checkReviewField(form, 'image'));
 }
 
-document.querySelectorAll('.review-form').forEach(setupReviewForm);
+// ---------- Review form: AJAX submit ----------
+
+// Shows the spinner and blocks the Save button while waiting for the server
+function setReviewSending(form, sending) {
+    form.querySelector('button[type="submit"]').disabled = sending;
+    form.querySelector('.review-spinner').classList.toggle('d-none', !sending);
+    form.querySelector('.review-save-text').textContent = sending ? 'Saving...' : 'Save';
+}
+
+// Sends the form with fetch. If it works, calls onSuccess with the HTML of the review card
+async function sendReviewForm(form, onSuccess) {
+    setReviewSending(form, true);
+    try {
+        const response = await fetch(form.action, {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'fetch' },
+            body: new FormData(form)
+        });
+        const data = await response.json();
+
+        if (response.ok && data.html) {
+            onSuccess(data.html);
+            return;
+        }
+        showServerErrors(data.errors || ['Ha ocurrido un error en el servidor.'], 'No se ha podido guardar la reseña');
+    } catch (error) {
+        showServerErrors(['No se ha podido conectar con el servidor.'], 'No se ha podido guardar la reseña');
+    } finally {
+        setReviewSending(form, false);
+    }
+}
+
+// Empties the form and removes the green/red marks and the image preview
+function resetReviewForm(form) {
+    form.reset();
+    form.querySelectorAll('.is-valid, .is-invalid').forEach(input => input.classList.remove('is-valid', 'is-invalid'));
+    form.elements.removeImage.value = 'false';
+    const preview = form.querySelector('.image-preview');
+    preview.removeAttribute('src');
+    preview.classList.add('d-none');
+    form.querySelector('.image-remove').classList.add('d-none');
+}
+
+// Adds a new review card at the end of the list (and removes the "no reviews" text)
+function addReviewToList(html) {
+    document.getElementById('no-reviews')?.remove();
+    document.getElementById('reviews-list').insertAdjacentHTML('beforeend', html);
+}
+
+// ---------- New review form ----------
+const newReviewForm = document.querySelector('#new-review .review-form');
+setupReviewForm(newReviewForm, (html) => {
+    addReviewToList(html);
+    resetReviewForm(newReviewForm);
+});
