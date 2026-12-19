@@ -451,11 +451,14 @@ router.post('/post/:id/review/:reviewId/delete', async (req, res) => {
     const review = await board.deleteReview(req.params.reviewId);
 
     if (!review) {
+        if (isAjax(req)) return res.status(404).json({ errors: ['La reseña no existe.'] });
         return showError(res, ['La reseña no existe.'], detailUrl, 'Volver al juego');
     }
 
     // If the review had an image, we also delete the file from uploads
     await removeUpload(review.imageFilename);
+
+    if (isAjax(req)) return res.json({ ok: true });
 
     showMessage(res, 'Reseña eliminada', 'La reseña ha sido eliminada correctamente.', detailUrl, 'Volver al juego');
 });

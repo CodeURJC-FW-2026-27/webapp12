@@ -251,3 +251,47 @@ document.getElementById('reviews-list').addEventListener('click', async (event) 
         editButton.disabled = false;
     }
 });
+// ---------- Delete a review (AJAX) ----------
+
+// Shows the spinner and blocks the button while waiting for the server
+function setReviewDeleting(button, deleting) {
+    button.disabled = deleting;
+    button.querySelector('.review-delete-spinner').classList.toggle('d-none', !deleting);
+    button.querySelector('.review-delete-text').textContent = deleting ? 'Deleting...' : 'Delete Review';
+}
+
+// Shows the "no reviews" text again when the last review is removed
+function showNoReviewsIfEmpty() {
+    if (document.querySelector('.review-card')) return;
+    const text = document.createElement('p');
+    text.id = 'no-reviews';
+    text.className = 'text-muted';
+    text.textContent = 'This game has no reviews yet.';
+    document.getElementById('reviews-list').before(text);
+}
+
+// One listener for the whole list, so it also works for cards added or replaced with AJAX
+document.getElementById('reviews-list').addEventListener('click', async (event) => {
+    const deleteButton = event.target.closest('.review-delete-button');
+    if (!deleteButton) return;
+
+    setReviewDeleting(deleteButton, true);
+    try {
+        const response = await fetch(deleteButton.dataset.url, {
+            method: 'POST',
+            headers: { 'X-Requested-With': 'fetch' }
+        });
+        const data = await response.json().catch(() => ({}));   // por si el servidor no devuelve JSON
+
+        if (response.ok) {
+            deleteButton.closest('.review-card').remove();   // success: the card disappears
+            showNoReviewsIfEmpty();
+            return;
+        }
+        setReviewDeleting(deleteButton, false);
+        showServerErrors(data.errors || ['Ha ocurrido un error en el servidor.'], 'No se ha podido borrar la reseña');
+    } catch (error) {
+        setReviewDeleting(deleteButton, false);
+        showServerErrors(['No se ha podido conectar con el servidor.'], 'No se ha podido borrar la reseña');
+    }
+});
