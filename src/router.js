@@ -40,6 +40,15 @@ function showError(res, errors, backUrl, backText) {
     res.status(400).render('error', { errors, backUrl, backText });
 }
 
+// Rejects a form: deletes the uploaded image (if any) and answers with the errors
+// (JSON for AJAX, error page otherwise)
+async function rejectForm(req, res, errors, backUrl, backText, status = 400) {
+
+    await removeUpload(req.file?.filename);
+    if (isAjax(req)) return res.status(status).json({ errors });
+    return showError(res, errors, backUrl, backText);
+}
+
 // S
 function showMessage(res, title, message, nextUrl, nextText) {
 
@@ -137,9 +146,7 @@ async function savePost(req, res) {
     const errors = await validatePost(req.body, id);
 
     if (errors.length > 0) {
-        await removeUpload(req.file?.filename);
-        if (isAjax(req)) return res.status(400).json({ errors });
-        return showError(res, errors, formUrl, 'Volver al formulario');
+                return rejectForm(req, res, errors, formUrl, 'Volver al formulario');
     }
 
     const { company, date, price, genre } = req.body;
@@ -169,8 +176,7 @@ async function savePost(req, res) {
     const oldPost = await board.getPost(id);
 
     if (!oldPost) {
-        await removeUpload(req.file?.filename);
-        return showError(res, ['El juego no existe.'], '/', 'Ir a la página principal');
+                return rejectForm(req, res, ['El juego no existe.'], '/', 'Ir a la página principal', 404);
     }
 
     await applyImageChange(req, fields, oldPost.imageFilename);
@@ -387,19 +393,15 @@ async function saveReview(req, res) {
     const post = await board.getPost(postId);
     const oldReview = isEdit ? await board.getReview(reviewId) : null;
 
-    // The game must exist and, when editing, the review must be for that game
+       // The game must exist and, when editing, the review must be for that game
     if (!post || (isEdit && oldReview?.postId.toString() !== postId)) {
-        await removeUpload(req.file?.filename);
-        if (isAjax(req)) return res.status(404).json({ errors: ['El juego o la reseña no existe.'] });
-        return showError(res, ['El juego o la reseña no existe.'], '/', 'Ir a la página principal');
+        return rejectForm(req, res, ['El juego o la reseña no existe.'], '/', 'Ir a la página principal', 404);
     }
 
     const errors = await validateReview(req.body, postId, reviewId);
 
     if (errors.length > 0) {
-        await removeUpload(req.file?.filename);
-        if (isAjax(req)) return res.status(400).json({ errors });
-        return showError(res, errors, formUrl, 'Volver al formulario');
+                return rejectForm(req, res, errors, formUrl, 'Volver al formulario');
     }
 
     const fields = {
