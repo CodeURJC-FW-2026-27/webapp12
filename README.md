@@ -225,7 +225,7 @@ My most significant commits are:
    - [Add edit game routes](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/63149c1554cf59044b14b95bc6918ad0c6bdacc0)
    - [Modify the router so that, when the form submission fails, the user sees a message explaining the error.](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/712718147e6980dd87281c3eb96dc59f445a59cc) 
 
-   ## PRÁCTICA 2 
+   ## PRÁCTICA 3 
    ### Execution instructions
 #### Requirements
 - **Node.js** 18 or later (it includes `npm`)
