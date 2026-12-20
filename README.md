@@ -313,6 +313,7 @@ During development, `npm run watch` starts the application with `nodemon`, which
 | `IMAGES/` | Images and screenshots of Practice 1 used in this README. |
 
 ### DEMO VIDEO
+https://youtu.be/wFc2vjubwxs
 ## Participation
 #### Asier Zapata Fernández-Gallardo
 - I worked on removing the pagination from the index and adding the infinite scroll feature on its place, using AJAX
