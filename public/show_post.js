@@ -1,15 +1,4 @@
-// ---------- Error dialog (shared by the whole detail page) ----------
-function showServerErrors(messages, title = 'Ha ocurrido un error') {
-    document.getElementById('error-modal-title').textContent = title;
-    const list = document.getElementById('error-modal-list');
-    list.innerHTML = '';
-    for (const message of messages) {
-        const item = document.createElement('li');
-        item.textContent = message;
-        list.appendChild(item);
-    }
-    bootstrap.Modal.getOrCreateInstance(document.getElementById('error-modal')).show();
-}
+
 // ---------- Delete the game (AJAX) ----------
 const deleteModalElement = document.getElementById('delete-modal');
 const confirmDeleteButton = document.getElementById('confirm-delete-button');
@@ -54,18 +43,7 @@ confirmDeleteButton.addEventListener('click', async () => {
 const MIN_REVIEW_TEXT = 10;
 const MAX_REVIEW_TEXT = 1000;
 
-// Shows the error in red under the field
-function showReviewFieldError(input, message) {
-    input.classList.remove('is-valid');
-    input.classList.add('is-invalid');
-    input.parentElement.querySelector('.invalid-feedback').textContent = message;
-}
 
-// Marks the field as correct (green)
-function showReviewFieldOk(input) {
-    input.classList.remove('is-invalid');
-    input.classList.add('is-valid');
-}
 
 // Each validator returns the error message, or '' if the field is fine
 const reviewValidators = {
@@ -79,8 +57,7 @@ const reviewValidators = {
         return form.elements.source.value.trim() ? '' : 'La fuente es obligatoria.';
     },
     date(form) {
-        const value = form.elements.date.value;
-        return (!value || Number.isNaN(Date.parse(value))) ? 'La fecha no es válida.' : '';
+        return validateDateValue(form.elements.date.value);
     },
     text(form) {
         const length = form.elements.text.value.trim().length;
@@ -88,17 +65,13 @@ const reviewValidators = {
             ? 'El texto debe tener entre ' + MIN_REVIEW_TEXT + ' y ' + MAX_REVIEW_TEXT + ' caracteres.' : '';
     },
     image(form) {
-        const file = form.elements.image.files[0];
-        return (!file || file.type.startsWith('image/')) ? '' : 'El archivo debe ser una imagen.';
+        return validateImageFile(form.elements.image.files[0]);
     }
 };
 
 // Applies one validator to one field and paints the result. Returns true if it is valid
 function checkReviewField(form, name) {
-    const message = reviewValidators[name](form);
-    const input = form.elements[name];
-    message ? showReviewFieldError(input, message) : showReviewFieldOk(input);
-    return !message;
+    return paintField(form.elements[name], reviewValidators[name](form));
 }
 
 // Checks the source: first that it is not empty and then, with AJAX, that it is not repeated
@@ -111,7 +84,7 @@ async function checkReviewSource(form) {
         const response = await fetch(form.dataset.checkUrl + '?' + params);
         const data = await response.json();
         if (!data.available) {
-            showReviewFieldError(input, 'Este juego ya tiene una reseña de esa fuente.');
+            showFieldError(input, 'Este juego ya tiene una reseña de esa fuente.');
             return false;
         }
     } catch (error) {
@@ -163,24 +136,21 @@ function setReviewSending(form, sending) {
     form.querySelector('.review-save-text').textContent = sending ? 'Saving...' : 'Save';
 }
 
+const REVIEW_SAVE_ERROR_TITLE = 'No se ha podido guardar la reseña';
+
 // Sends the form with fetch. If it works, calls onSuccess with the HTML of the review card
 async function sendReviewForm(form, onSuccess) {
     setReviewSending(form, true);
     try {
-        const response = await fetch(form.action, {
-            method: 'POST',
-            headers: { 'X-Requested-With': 'fetch' },
-            body: new FormData(form)
-        });
-        const data = await response.json();
+        const { response, data } = await sendFormWithAjax(form);
 
         if (response.ok && data.html) {
             onSuccess(data.html);
             return;
         }
-        showServerErrors(data.errors || ['Ha ocurrido un error en el servidor.'], 'No se ha podido guardar la reseña');
+        showServerErrors(data.errors || ['Ha ocurrido un error en el servidor.'], REVIEW_SAVE_ERROR_TITLE);
     } catch (error) {
-        showServerErrors(['No se ha podido conectar con el servidor.'], 'No se ha podido guardar la reseña');
+        showServerErrors(['No se ha podido conectar con el servidor.'], REVIEW_SAVE_ERROR_TITLE);
     } finally {
         setReviewSending(form, false);
     }
@@ -281,7 +251,7 @@ document.getElementById('reviews-list').addEventListener('click', async (event) 
             method: 'POST',
             headers: { 'X-Requested-With': 'fetch' }
         });
-        const data = await response.json().catch(() => ({}));   // por si el servidor no devuelve JSON
+        const data = await response.json().catch(() => ({}));   // in case the server does not return JSON
 
         if (response.ok) {
             deleteButton.closest('.review-card').remove();   // success: the card disappears

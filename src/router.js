@@ -22,10 +22,31 @@ async function removeUpload(filename) {
     }
 }
 
+
+// Updates the image of a game or a review when it is saved: a new image replaces the previous one,
+// a removed image is deleted and, otherwise, the current image is kept
+async function applyImageChange(req, fields, oldImageFilename) {
+
+    const imageRemoved = req.body.removeImage === 'true';
+    if (!req.file && !imageRemoved) return;
+
+    fields.imageFilename = req.file ? req.file.filename : null;
+    await removeUpload(oldImageFilename);
+}
+
 // Shows the error page with a list of errors, a back button and a link to the next page
 function showError(res, errors, backUrl, backText) {
 
     res.status(400).render('error', { errors, backUrl, backText });
+}
+
+// Rejects a form: deletes the uploaded image (if any) and answers with the errors
+// (JSON for AJAX, error page otherwise)
+async function rejectForm(req, res, errors, backUrl, backText, status = 400) {
+
+    await removeUpload(req.file?.filename);
+    if (isAjax(req)) return res.status(status).json({ errors });
+    return showError(res, errors, backUrl, backText);
 }
 
 // S
@@ -125,9 +146,7 @@ async function savePost(req, res) {
     const errors = await validatePost(req.body, id);
 
     if (errors.length > 0) {
-        await removeUpload(req.file?.filename);
-        if (isAjax(req)) return res.status(400).json({ errors });
-        return showError(res, errors, formUrl, 'Volver al formulario');
+                return rejectForm(req, res, errors, formUrl, 'Volver al formulario');
     }
 
     const { company, date, price, genre } = req.body;
@@ -138,16 +157,16 @@ async function savePost(req, res) {
         company: company.trim(),
         date: date.trim(),
         price: Number(price),
-                description: req.body.description.trim(),
+        description: req.body.description.trim(),
         ...(genre && { genre })
     };
 
     // Creating a new game
     if (!isEdit) {
-        if (req.file) fields.imageFilename = req.file.filename;
+        await applyImageChange(req, fields, null);
 
         const result = await board.addPost(fields);
-        if (isAjax(req)) return res.json({redirect: `/post/${result.insertedId}`});
+        if (isAjax(req)) return res.json({ redirect: `/post/${result.insertedId}` });
 
         return showMessage(res, 'Juego creado', 'El juego ha sido creado correctamente.',
             `/post/${result.insertedId}`, 'Ver el juego');
@@ -157,18 +176,10 @@ async function savePost(req, res) {
     const oldPost = await board.getPost(id);
 
     if (!oldPost) {
-       await removeUpload(req.file?.filename);
-return showError(res, ['El juego no existe.'], '/', 'Ir a la página principal');   
- }
-
-        // A new image replaces the previous one; a removed image is deleted; otherwise it is kept
-    if (req.file) {
-        fields.imageFilename = req.file.filename;
-        await removeUpload(oldPost.imageFilename);
-    } else if (req.body.removeImage === 'true') {
-        fields.imageFilename = null;
-        await removeUpload(oldPost.imageFilename);
+                return rejectForm(req, res, ['El juego no existe.'], '/', 'Ir a la página principal', 404);
     }
+
+    await applyImageChange(req, fields, oldPost.imageFilename);
 
     await board.updatePost(id, fields);
     if (isAjax(req)) return res.json({ redirect: `/post/${id}` });
@@ -382,19 +393,15 @@ async function saveReview(req, res) {
     const post = await board.getPost(postId);
     const oldReview = isEdit ? await board.getReview(reviewId) : null;
 
-    // The game must exist and, when editing, the review must be for that game
+       // The game must exist and, when editing, the review must be for that game
     if (!post || (isEdit && oldReview?.postId.toString() !== postId)) {
-        await removeUpload(req.file?.filename);
-        if (isAjax(req)) return res.status(404).json({ errors: ['El juego o la reseña no existe.'] });
-        return showError(res, ['El juego o la reseña no existe.'], '/', 'Ir a la página principal');
+        return rejectForm(req, res, ['El juego o la reseña no existe.'], '/', 'Ir a la página principal', 404);
     }
 
     const errors = await validateReview(req.body, postId, reviewId);
 
     if (errors.length > 0) {
-        await removeUpload(req.file?.filename);
-        if (isAjax(req)) return res.status(400).json({ errors });
-        return showError(res, errors, formUrl, 'Volver al formulario');
+                return rejectForm(req, res, errors, formUrl, 'Volver al formulario');
     }
 
     const fields = {
@@ -404,14 +411,7 @@ async function saveReview(req, res) {
         date: req.body.date.trim()
     };
 
-    // A new image replaces the previous one; a removed image is deleted; otherwise it is kept
-    if (req.file) {
-        fields.imageFilename = req.file.filename;
-        await removeUpload(oldReview?.imageFilename);
-    } else if (req.body.removeImage === 'true') {
-        fields.imageFilename = null;
-        await removeUpload(oldReview?.imageFilename);
-    }
+    await applyImageChange(req, fields, oldReview?.imageFilename);
 
     // Editing: AJAX gets the updated review as JSON
     if (isEdit) {

@@ -1,17 +1,6 @@
 const form = document.getElementById('post-form');
 
-// Muestra el error en rojo bajo el campo
-function showFieldError(input, message) {
-    input.classList.remove('is-valid');
-    input.classList.add('is-invalid');
-    input.parentElement.querySelector('.invalid-feedback').textContent = message;
-}
 
-// Marca el campo como correcto (verde)
-function showFieldOk(input) {
-    input.classList.remove('is-invalid');
-    input.classList.add('is-valid');
-}
 
 // ---------- Validación de cada campo ----------
 // Cada función devuelve el mensaje de error, o '' si el campo está bien
@@ -28,8 +17,7 @@ function validateCompany() {
 }
 
 function validateDate() {
-    const value = form.date.value;
-    return (!value || Number.isNaN(Date.parse(value))) ? 'La fecha no es válida.' : '';
+    return validateDateValue(form.date.value);
 }
 
 function validatePrice() {
@@ -47,16 +35,15 @@ function validateDescription() {
 
 function validateImage() {
     const file = form.image.files[0];
-    const isNewGame=form.action.endsWith('/post/new');   
-    if(!file)return isNewGame?'La imagen es obligatoria.':'';
-    return file.type.startsWith('image/') ? '' : 'El archivo debe ser una imagen.';
+    const isNewGame = form.action.endsWith('/post/new');
+
+    if (!file) return isNewGame ? 'La imagen es obligatoria.' : '';
+    return validateImageFile(file);
 }
 // Aplica un validador a un campo y pinta el resultado. Devuelve true si es válido
 
 function check(input, validator) {
-    const message = validator();
-    message ? showFieldError(input, message) : showFieldOk(input);
-    return !message;
+    return paintField(input, validator());
 }
 
 // ---------- Título duplicado (AJAX) ----------
@@ -103,47 +90,27 @@ function setSending(sending) {
 }
 
 
-// Abre el cuadro de diálogo de Bootstrap con la lista de errores del servidor
-function showServerErrors(messages) {
-    const modalElement = document.getElementById('error-modal');
-    const list = document.getElementById('error-modal-list');
 
-    list.innerHTML = '';
-    for (const message of messages) {
-        const item = document.createElement('li');
-        item.textContent = message;
-        list.appendChild(item);
-    }
+const SAVE_ERROR_TITLE = 'No se ha podido guardar el juego';
 
-    bootstrap.Modal.getOrCreateInstance(modalElement).show();
-}
-
-// Envía el formulario con fetch
+// Sends the form with AJAX
 async function sendForm() {
     setSending(true);
 
     try {
-        const response = await fetch(form.action, {
-            method: 'POST',
-            headers: { 'X-Requested-With': 'fetch' },
-            body: new FormData(form)
-        });
-        const data = await response.json();
+        const { response, data } = await sendFormWithAjax(form);
 
         if (response.ok && data.redirect) {
-            window.location.href = data.redirect;   // éxito: vamos a la página del juego
+            window.location.href = data.redirect;   // success: go to the game page
             return;
         }
-        showServerErrors(data.errors || ['Ha ocurrido un error en el servidor. Inténtalo de nuevo.']);
-        } catch (error) {
-        showServerErrors(['No se ha podido conectar con el servidor. Inténtalo de nuevo.']);
-    }   finally {
+        showServerErrors(data.errors || ['Ha ocurrido un error en el servidor. Inténtalo de nuevo.'], SAVE_ERROR_TITLE);
+    } catch (error) {
+        showServerErrors(['No se ha podido conectar con el servidor. Inténtalo de nuevo.'], SAVE_ERROR_TITLE);
+    } finally {
         setSending(false);
     }
-
-    setSending(false);
 }
-
 
 // ---------- Al pulsar Save ----------
 form.addEventListener('submit',async (event) => {
