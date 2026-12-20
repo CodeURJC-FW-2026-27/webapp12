@@ -224,3 +224,103 @@ My most significant commits are:
    - [Fix RPG genre filter to match the game form value](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/c0120f47f2b79353566e6ed2f448a074c41e24be)
    - [Add edit game routes](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/63149c1554cf59044b14b95bc6918ad0c6bdacc0)
    - [Modify the router so that, when the form submission fails, the user sees a message explaining the error.](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/712718147e6980dd87281c3eb96dc59f445a59cc) 
+
+   ## PRÁCTICA 2 
+   ### Execution instructions
+#### Requirements
+- **Node.js** 18 or later (it includes `npm`)
+- **MongoDB** 6.0 or later, running locally on the default port `27017` without authentication
+- **Git**
+- An Internet connection in the browser (Bootstrap and the Google font are loaded from a CDN)
+
+#### Steps
+```bash
+# 1. Download the code
+git clone https://github.com/CodeURJC-FW-2026-27/webapp12.git
+cd webapp12
+
+# 2. Install the dependencies
+npm install
+
+# 3. Start MongoDB (if it is not already running as a service)
+mongod --dbpath <folder-for-the-database>
+
+# 4. Start the application (in another terminal, from the project folder)
+npm start
+```
+5. Open http://localhost:3000/ in the browser.
+
+When the database is empty, the sample games and reviews are loaded automatically at startup and their images are copied to the `uploads/` folder. If the database already has data, nothing is loaded. To get the demo data back, empty the database and restart the application.
+
+During development, `npm run watch` starts the application with `nodemon`, which restarts the server every time a file in `src/`, `public/` or `views/` changes.
+
+## File description
+
+### Root
+| File | Responsibility |
+| ------------- | ------------- |
+| `package.json` / `package-lock.json` | Project metadata, dependencies (express, mustache-express, multer, mongodb) and the `start` and `watch` scripts. |
+| `.gitignore` | Excludes `node_modules/` and `uploads/` from the repository. |
+| `README.md` | Project documentation. |
+
+### `src/` (server code)
+| File | Responsibility |
+| ------------- | ------------- |
+| `app.js` | Entry point. Creates the Express server, configures Mustache, static files and form parsing, registers the router and listens on port 3000. |
+| `router.js` | All the routes: main page (search and genre filter), `/games` (JSON with the next page of game cards, used by the infinite scroll), game detail/create/edit/delete, review create/edit/delete, image serving and the `check-title` / `check-source` routes used for validation. It also contains the server-side validation of games and reviews and the helpers that render the confirmation and error pages. Requests made with AJAX (header `X-Requested-With: fetch`) get a JSON answer; normal requests get a page. |
+| `board.js` | Data access layer. Every MongoDB operation on games and reviews (insert, find, count, paginate, update, delete). |
+| `load_data.js` | Loads the demo games and reviews into the database and copies the demo images to `uploads` when the database is empty. |
+
+### `views/` (Mustache templates)
+| File | Responsibility |
+| ------------- | ------------- |
+| `header.html` | head, navigation bar and title search, shared by all pages. |
+| `footer.html` | footer, shared by all pages. |
+| `index.html` | genre filter, game cards, "Add a new game" button and the element that triggers the infinite scroll. |
+| `games.html` | Only the game cards. It is used by the main page and by the `/games` route, which sends it as HTML inside a JSON when the user scrolls down. |
+| `show_post.html` | game data, its reviews, the new review form, edit/delete buttons, and the delete confirmation and error dialogs. |
+| `review_item.html` | A single review card (with its Edit and Delete buttons). It is used by the detail page and by the AJAX answers when a review is created or edited. |
+| `post_form.html` | Game form, reused for creating and editing a game. |
+| `review_form.html` | review form, reused for creating a review and for editing it in place inside the review card. |
+| `message.html` | Confirmation page, shown after a successful operation when the browser does not use AJAX. |
+| `error.html` | Error page, shown for validation or processing errors when the browser does not use AJAX. |
+| `about.html` | Static "About" page of Practice 1. |
+
+> `edit_review.html` (Practice 2) has been removed: a review is now edited inside its own card in the detail page.
+
+### `public/` (static files)
+| File | Responsibility |
+| ------------- | ------------- |
+| `styles.css` | Stylesheet shared by all pages. |
+| `app.js` | Main page: infinite scroll. An `IntersectionObserver` detects when the user reaches the end of the list and requests the next 6 games to `/games`, keeping the current search and genre. |
+| `show_post.js` | Detail page: AJAX delete of the game (confirmation dialog and spinner, redirect to the main page), AJAX create, edit and delete of reviews (spinner, update of the list without reloading), review form validation and the shared error dialog. |
+| `post_form.js` | Game form: validation in the browser (Bootstrap styles), AJAX check that the title is not repeated and AJAX submit. |
+| `image_input.js` | Image field shared by the game and review forms: preview, remove button and drag and drop. |
+| `img/gameline.png` | Website logo. |
+| `New.html` | HTML template of Practice 1, kept as reference. |
+
+### `data/` (demo data)
+| File | Responsibility |
+| ------------- | ------------- |
+| `data.json` | Demo games (main entity). |
+| `reviews.json` | Demo reviews (secondary entity), linked to games by `gameTitle`. |
+| `images/` | Cover images of the demo games, copied to `uploads` on startup. |
+
+### Other folders
+| Folder | Responsibility |
+| ------------- | ------------- |
+| `uploads/` | Images uploaded by users and copies of the demo images (generated, not stored in the repository). |
+| `IMAGES/` | Images and screenshots of Practice 1 used in this README. |
+
+### DEMO VIDEO
+## Participation
+#### Asier Zapata Fernández-Gallardo
+- I worked on removing the pagination from the index and adding the infinite scroll feature on its place, using AJAX
+- I also worked in the details page, handling the delete an elemento of the secondary entity feature and what it involves.
+- I added more example games to the proyect to meet the requirements.
+- My most significative commits are:
+  - [Added functionality to the delete review button](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/d819905a93c471044dac5249a38ae4ab43d3bdc1)
+  - [added main entity instances to fill up the index](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/7437df42964ae1b9f9aa3702c32093e23be81808)
+  - [started infinite scrolling](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/ffce7dc733d73b816f59a457680a919781930f1e)
+  - [created a new file for the render](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/1e35ce25cf78ddf478fbe817485916fb52155070)
+  - [added infinite scroll functionality to the main page.](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/4a5ae9f5ce7453641f37cabce860dd153c1ee1ae)
