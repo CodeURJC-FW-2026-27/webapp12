@@ -328,11 +328,11 @@ During development, `npm run watch` starts the application with `nodemon`, which
    - I have primarily worked on the "new item" page, where I implemented various validation functions for each relevant section to ensure there are no errors before a game is created; for this purpose, I created a `post_form.js` folder within the `public` directory.
    - Additionally, I worked on the router to ensure that all the different ways of submitting the "new game" form are handled correctly.
    - My most significative commits are :
-     1.[Add post_form.js with helpers to show Bootstrap field errors](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/2bc222ed5ce6ac568ca5f0af4d142f7f75047c89)
-     2.[I have added client-side validation using JavaScript, utilizing Bootstrap error messages](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/0c662f97ed270e04b2c50693b226d656d7ef0b75)
-     3.[I am adding the functions checkTitle and titleIsTaken to post_form.js](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/de2f6d97476cf3408651070350556f85b8537875)
-     4.[marking of the error dialog box for the game form](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/8ae78123a06e2e6525ccbdfb2eb31f3381207816)
-     5.[I am adding the markup for a loading indicator (spinner) to the "Save" button on the game form.](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/eb0eafa7063a110914ddd5d7448bd95e01bde3a5)
+      - [Add post_form.js with helpers to show Bootstrap field errors](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/2bc222ed5ce6ac568ca5f0af4d142f7f75047c89)
+      - [I have added client-side validation using JavaScript, utilizing Bootstrap error messages](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/0c662f97ed270e04b2c50693b226d656d7ef0b75)
+      - [I am adding the functions checkTitle and titleIsTaken to post_form.js](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/de2f6d97476cf3408651070350556f85b8537875)
+      - [marking of the error dialog box for the game form](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/8ae78123a06e2e6525ccbdfb2eb31f3381207816)
+      - [I am adding the markup for a loading indicator (spinner) to the "Save" button on the game form.](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/eb0eafa7063a110914ddd5d7448bd95e01bde3a5)
 
        
 
