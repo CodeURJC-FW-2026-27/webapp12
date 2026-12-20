@@ -40,18 +40,17 @@ function validateImage() {
     if (!file) return isNewGame ? 'La imagen es obligatoria.' : '';
     return validateImageFile(file);
 }
-// Aplica un validador a un campo y pinta el resultado. Devuelve true si es válido
-
+// Applies a validator to a field and displays the result. Returns true if valid.
 function check(input, validator) {
     return paintField(input, validator());
 }
 
-// ---------- Título duplicado (AJAX) ----------
+// ---------- Duplicate title (AJAX) ----------
 
-// Id del juego que se está editando (vacío si es uno nuevo)
+// ID of the game being edited (empty if it is a new one)
 const currentId = form.dataset.id || '';
 
-// Pregunta al servidor si ya existe otro juego con ese título
+// Ask the server if another game with that title already exists
 async function titleIsTaken(title) {
     const params = new URLSearchParams({ title, id: currentId });
     const response = await fetch('/post/check-title?' + params);
@@ -59,8 +58,8 @@ async function titleIsTaken(title) {
     return !data.available;
 }
 
-// Comprueba el título: primero el formato y luego, con AJAX, si está repetido.
-// Devuelve true si es válido
+// Check the title: first the format and then, with AJAX, if it's a duplicate.
+// Returns true if it's valid
 async function checkTitle() {
     const input = form.Title;
     if (!check(input, validateTitle)) return false;
@@ -71,18 +70,18 @@ async function checkTitle() {
             return false;
         }
     } catch (error) {
-        // Si falla la consulta no bloqueamos al usuario: el servidor lo vuelve a comprobar al guardar
+        // If the query fails, we don't block the user: the server will check again when saving
         console.error('No se pudo comprobar el título', error);
     }
     return true;
 }
 
-// ---------- Envío con AJAX ----------
+// ---------- Send with AJAX ----------
 const saveButton = document.getElementById('save-button');
 const saveSpinner = document.getElementById('save-spinner');
 const saveText = document.getElementById('save-text');
 
-// Muestra u oculta el spinner y bloquea el botón mientras se espera al servidor
+// Shows or hides the spinner and disables the button while waiting for the server
 function setSending(sending) {
     saveButton.disabled = sending;
     saveSpinner.classList.toggle('d-none', !sending);
@@ -112,7 +111,7 @@ async function sendForm() {
     }
 }
 
-// ---------- Al pulsar Save ----------
+// ---------- When pressing Save ----------
 form.addEventListener('submit',async (event) => {
     event.preventDefault(); // Evita el envío por defecto para poder validar primero
 
@@ -125,14 +124,14 @@ form.addEventListener('submit',async (event) => {
         check(form.image, validateImage)
     ];
 
-    // Si algún campo falla, no se envía el formulario
-    if (!results.every(Boolean)) {
+// If any field fails, the form is not submitted   
+ if (!results.every(Boolean)) {
         form.querySelector('.is-invalid')?.focus();
         return;
     }
-    await sendForm();   // Todos los campos son válidos: se envía con AJAX});
+    await sendForm();   // All fields are valid: sent via AJAX});
 });
-// ---------- Validación mientras el usuario escribe ----------
+// ---------- Validation while the user types ----------
 form.Title.addEventListener('blur', checkTitle);
 form.Title.addEventListener('input', () => {
     if (form.Title.classList.contains('is-invalid')) checkTitle();

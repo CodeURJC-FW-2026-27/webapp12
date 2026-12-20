@@ -4,7 +4,7 @@ let loading = false;
 
 async function loadMore() {
 
-    if (loading) return;      // evita pedir dos veces la misma página
+    if (loading) return;      // avoid requesting the same page twice
     loading = true;
 
     const container = document.getElementById('games-container');
@@ -21,19 +21,18 @@ async function loadMore() {
 
         if (!data.hasMore) {
             observer.disconnect();
-            sentinel.remove();   // ya no quedan juegos
+            sentinel.remove();   // there are no games left
         }
     } finally {
         loading = false;
     }
 }
 
-// Si no hay centinela (no quedan más juegos desde el principio), no hacemos nada
-let observer;
+// If there is no sentinel (no games remaining from the start), we do nothinglet observer;
 if (sentinel) {
     observer = new IntersectionObserver((entries) => {
         if (entries[0].isIntersecting) loadMore();
-    }, { rootMargin: '300px' });   // empieza a cargar 300px antes de llegar al final
+    }, { rootMargin: '300px' });   // starts loading 300px before reaching the end
 
     observer.observe(sentinel);
 }
