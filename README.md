@@ -347,6 +347,15 @@ https://youtu.be/wFc2vjubwxs
   - [Reviews: create with AJAX and add the card to the list without reloading](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/b98525ce2d3cd6563bee21011d8761edca4a4555)
   -[Reviews: edit in place in the detail page with AJAX](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/829d6cb40f7448b2b976394d12d6f52bc3a79366)
 
-       
+#### Aitor Mouzo Navarro
+- I worked on the image handling of the game and review forms and on removing duplicated code. I added a reusable drop area (`image_input.js`) with preview of the selected image, a button to remove it and drag and drop from the file explorer; on the game form it also shows the current image when editing. On the server, the form sends a hidden `removeImage` field so the image file is deleted from `uploads` when it is removed and the form is saved. I reused the same area in the review forms (new and in-place edit). Finally, I removed duplicated code on the client (`form_utils.js`, shared by the game and review forms) and on the server (`applyImageChange` and `rejectForm` in `router.js`).
+    - The files I worked the most on are: `image_input.js`, `form_utils.js`, `post_form.html`, `post_form.js` and `router.js`.
+- My most significant commits are:
+  - [Add image drop area markup to game form](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/83d8ef19998cb1180998c0b6e824bb0a3c7aed1c)
+  - [Add image preview and removal to game form](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/8752acbbe5c7050c623ecf21dbb555a53d9f9f01)
+  - [Delete image on server when removed on edit](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/9a4fd846bcac9d00de35a876df8546edd74d04a8)
+  - [Add image preview, drag and drop and removal to reviews](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/4b46eccd70476ecbfdacda626a60817fdaef1aee)
+  - [Add shared form helpers](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/e97f6d62c08daeab29adfe38013983547b93e42f)
+     
 
 
