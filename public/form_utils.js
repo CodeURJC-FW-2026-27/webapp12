@@ -1,4 +1,4 @@
-// Helpers shared by the game form (post_form.js) and the review forms (show_post.js)
+// Helpers shared by the game form (game_form.js) and the review forms (show_game.js)
 
 // Shows the error in red under the field
 function showFieldError(input, message) {

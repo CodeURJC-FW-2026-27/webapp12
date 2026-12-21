@@ -268,7 +268,7 @@ During development, `npm run watch` starts the application with `nodemon`, which
 | ------------- | ------------- |
 | `app.js` | Entry point. Creates the Express server, configures Mustache, static files and form parsing, registers the router and listens on port 3000. |
 | `router.js` | All the routes: main page (search and genre filter), `/games` (JSON with the next page of game cards, used by the infinite scroll), game detail/create/edit/delete, review create/edit/delete, image serving and the `check-title` / `check-source` routes used for validation. It also contains the server-side validation of games and reviews and the helpers that render the confirmation and error pages. Requests made with AJAX (header `X-Requested-With: fetch`) get a JSON answer; normal requests get a page. |
-| `board.js` | Data access layer. Every MongoDB operation on games and reviews (insert, find, count, paginate, update, delete). |
+| `database.js` | Data access layer. Every MongoDB operation on games and reviews (insert, find, count, paginate, update, delete). |
 | `load_data.js` | Loads the demo games and reviews into the database and copies the demo images to `uploads` when the database is empty. |
 
 ### `views/` (Mustache templates)
@@ -278,9 +278,9 @@ During development, `npm run watch` starts the application with `nodemon`, which
 | `footer.html` | footer, shared by all pages. |
 | `index.html` | genre filter, game cards, "Add a new game" button and the element that triggers the infinite scroll. |
 | `games.html` | Only the game cards. It is used by the main page and by the `/games` route, which sends it as HTML inside a JSON when the user scrolls down. |
-| `show_post.html` | game data, its reviews, the new review form, edit/delete buttons, and the delete confirmation and error dialogs. |
+| `show_game.html` | game data, its reviews, the new review form, edit/delete buttons, and the delete confirmation and error dialogs. |
 | `review_item.html` | A single review card (with its Edit and Delete buttons). It is used by the detail page and by the AJAX answers when a review is created or edited. |
-| `post_form.html` | Game form, reused for creating and editing a game. |
+| `game_form.html` | Game form, reused for creating and editing a game. |
 | `review_form.html` | review form, reused for creating a review and for editing it in place inside the review card. |
 | `message.html` | Confirmation page, shown after a successful operation when the browser does not use AJAX. |
 | `error.html` | Error page, shown for validation or processing errors when the browser does not use AJAX. |
@@ -292,10 +292,11 @@ During development, `npm run watch` starts the application with `nodemon`, which
 | File | Responsibility |
 | ------------- | ------------- |
 | `styles.css` | Stylesheet shared by all pages. |
-| `app.js` | Main page: infinite scroll. An `IntersectionObserver` detects when the user reaches the end of the list and requests the next 6 games to `/games`, keeping the current search and genre. |
-| `show_post.js` | Detail page: AJAX delete of the game (confirmation dialog and spinner, redirect to the main page), AJAX create, edit and delete of reviews (spinner, update of the list without reloading), review form validation and the shared error dialog. |
-| `post_form.js` | Game form: validation in the browser (Bootstrap styles), AJAX check that the title is not repeated and AJAX submit. |
+| `infinite_scroll.js` | Main page: infinite scroll. An `IntersectionObserver` detects when the user reaches the end of the list and requests the next 6 games to `/games`, keeping the current search and genre. |
+| `show_game.js` | Detail page: AJAX delete of the game (confirmation dialog and spinner, redirect to the main page), AJAX create, edit and delete of reviews (spinner, update of the list without reloading), review form validation and the shared error dialog. |
+| `game_form.js` | Game form: validation in the browser (Bootstrap styles), AJAX check that the title is not repeated and AJAX submit. |
 | `image_input.js` | Image field shared by the game and review forms: preview, remove button and drag and drop. |
+| `form_utils.js` | Functions shared by the game form and the review forms: show a field as wrong or right, date and image validators, the error dialog and the AJAX submit. It is loaded before `game_form.js` and `show_game.js`. |
 | `img/gameline.png` | Website logo. |
 | `New.html` | HTML template of Practice 1, kept as reference. |
 
@@ -326,7 +327,7 @@ https://youtu.be/wFc2vjubwxs
   - [created a new file for the render](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/1e35ce25cf78ddf478fbe817485916fb52155070)
   - [added infinite scroll functionality to the main page.](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/4a5ae9f5ce7453641f37cabce860dd153c1ee1ae)
 #### David González Pato
-   - I have primarily worked on the "new item" page, where I implemented various validation functions for each relevant section to ensure there are no errors before a game is created; for this purpose, I created a `post_form.js` folder within the `public` directory.
+   - I have primarily worked on the "new item" page, where I implemented various validation functions for each relevant section to ensure there are no errors before a game is created; for this purpose, I created a `game_form.js` file within the `public` directory.
    - Additionally, I worked on the router to ensure that all the different ways of submitting the "new game" form are handled correctly.
    - My most significative commits are :
       - [Add post_form.js with helpers to show Bootstrap field errors](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/2bc222ed5ce6ac568ca5f0af4d142f7f75047c89)

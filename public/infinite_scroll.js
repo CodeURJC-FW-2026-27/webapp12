@@ -1,4 +1,3 @@
-console.log('app.js cargado', document.getElementById('load-more'));
 const sentinel = document.getElementById('load-more');
 let loading = false;
 

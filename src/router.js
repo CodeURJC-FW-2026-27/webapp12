@@ -2,12 +2,12 @@ import express from 'express';
 import multer from 'multer';
 import fs from 'node:fs/promises';
 
-import * as board from './board.js';
+import * as database from './database.js';
 
 const router = express.Router();
 export default router;
 
-const upload = multer({ dest: board.UPLOADS_FOLDER })
+const upload = multer({ dest: database.UPLOADS_FOLDER })
 // Available genres for the form (value is what the form stores in the database)
 const FORM_GENRES = [
     'Action', 'Adventure', 'Role-playing / RPG', 'Strategy',
@@ -18,7 +18,7 @@ const FORM_GENRES = [
 async function removeUpload(filename) {
 
     if (filename) {
-        await fs.rm(board.UPLOADS_FOLDER + '/' + filename, { force: true });
+        await fs.rm(database.UPLOADS_FOLDER + '/' + filename, { force: true });
     }
 }
 
@@ -80,7 +80,7 @@ async function validatePost(data,currentId = null) {
             errors.push('El título debe empezar por mayúscula.');
         }
         // The title cannot match another game's title
-        const existing = await board.getPostByTitle(title);
+        const existing = await database.getPostByTitle(title);
         if (existing && existing._id.toString() !== currentId) {
             errors.push('Ya existe un juego con ese título.');
         }
@@ -165,7 +165,7 @@ async function savePost(req, res) {
     if (!isEdit) {
         await applyImageChange(req, fields, null);
 
-        const result = await board.addPost(fields);
+        const result = await database.addPost(fields);
         if (isAjax(req)) return res.json({ redirect: `/post/${result.insertedId}` });
 
         return showMessage(res, 'Juego creado', 'El juego ha sido creado correctamente.',
@@ -173,7 +173,7 @@ async function savePost(req, res) {
     }
 
     // Editing an existing game
-    const oldPost = await board.getPost(id);
+    const oldPost = await database.getPost(id);
 
     if (!oldPost) {
                 return rejectForm(req, res, ['El juego no existe.'], '/', 'Ir a la página principal', 404);
@@ -181,7 +181,7 @@ async function savePost(req, res) {
 
     await applyImageChange(req, fields, oldPost.imageFilename);
 
-    await board.updatePost(id, fields);
+    await database.updatePost(id, fields);
     if (isAjax(req)) return res.json({ redirect: `/post/${id}` });
 
     showMessage(res, 'Juego actualizado', 'El juego ha sido actualizado correctamente.',
@@ -193,14 +193,14 @@ router.get('/', async (req, res) => {
     const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
     const genre = typeof req.query.genre === 'string' ? req.query.genre.trim() : '';
 
-    const total = await board.countPosts({ search, genre });
+    const total = await database.countPosts({ search, genre });
     const totalPages = Math.max(1, Math.ceil(total / POSTS_PER_PAGE));
 
     // Keep the requested page inside the valid range
     const requested = parseInt(req.query.page, 10);
     const page = Number.isInteger(requested) ? Math.min(Math.max(requested, 1), totalPages) : 1;
 
-    const posts = await board.getPostsPage({
+    const posts = await database.getPostsPage({
         search,
         genre,
         skip: (page - 1) * POSTS_PER_PAGE,
@@ -248,7 +248,7 @@ router.get('/post/check-title', async (req, res) => {
     const title = typeof req.query.title === 'string' ? req.query.title.trim() : '';
     const id = typeof req.query.id === 'string' ? req.query.id : '';
 
-    const existing = title ? await board.getPostByTitle(title) : null;
+    const existing = title ? await database.getPostByTitle(title) : null;
     const available = !existing || existing._id.toString() === id;
 
     res.json({ available });
@@ -265,11 +265,11 @@ router.post('/post/new', upload.single('image'), savePost);
 
 router.get('/post/:id', async (req, res) => {
 
-    let post = await board.getPost(req.params.id);
-    const reviews = await board.getReviewsByPost(req.params.id);
+    let post = await database.getPost(req.params.id);
+    const reviews = await database.getReviewsByPost(req.params.id);
     const detailUrl = `/post/${req.params.id}`;
 
-    res.render('show_post', {
+    res.render('show_game', {
         post,
         reviews,
         reviewForm: reviewFormData(`${detailUrl}/review/new`, {}, detailUrl)
@@ -278,7 +278,7 @@ router.get('/post/:id', async (req, res) => {
 // Edit form, filled with the current values of the game
 router.get('/post/:id/edit', async (req, res) => {
 
-    const post = await board.getPost(req.params.id);
+    const post = await database.getPost(req.params.id);
 
     if (!post) {
         return showError(res, ['El juego no existe.'], '/', 'Ir a la página principal');
@@ -291,7 +291,7 @@ router.get('/post/:id/edit', async (req, res) => {
 router.post('/post/:id/edit', upload.single('image'), savePost);
 router.post('/post/:id/delete', async (req, res) => {
 
-    const post = await board.deletePost(req.params.id);
+    const post = await database.deletePost(req.params.id);
 
     // If the game does not exist, we return an error
     if (!post) {
@@ -303,7 +303,7 @@ router.post('/post/:id/delete', async (req, res) => {
     await removeUpload(post.imageFilename);
 
     // Delete its reviews and their images
-    const oldReviews = await board.deleteReviewsByPost(req.params.id);
+    const oldReviews = await database.deleteReviewsByPost(req.params.id);
     for (const review of oldReviews) {
         await removeUpload(review.imageFilename);
     }
@@ -319,14 +319,14 @@ function renderForm(res, formTitle, action, post, cancelUrl) {
 
     const genres = FORM_GENRES.map(name => ({ name, selected: name === post.genre }));
 
-    res.render('post_form', { formTitle, action, post, genres, cancelUrl, isEdit: Boolean(post._id) });
+    res.render('game_form', { formTitle, action, post, genres, cancelUrl, isEdit: Boolean(post._id) });
 }
 
 router.get('/post/:id/image', async (req, res) => {
 
-    let post = await board.getPost(req.params.id);
+    let post = await database.getPost(req.params.id);
 
-    res.download(board.UPLOADS_FOLDER + '/' + post.imageFilename);
+    res.download(database.UPLOADS_FOLDER + '/' + post.imageFilename);
 
 });
 
@@ -358,7 +358,7 @@ async function validateReview(data, postId, currentId = null) {
         errors.push('La fuente es obligatoria.');
     } else {
         // The source cannot match another review of the same game
-        const existing = await board.getReviewBySource(postId, source);
+        const existing = await database.getReviewBySource(postId, source);
         if (existing && existing._id.toString() !== currentId) {
             errors.push('Este juego ya tiene una reseña de esa fuente.');
         }
@@ -390,8 +390,8 @@ async function saveReview(req, res) {
     const detailUrl = '/post/' + postId;
     const formUrl = isEdit ? detailUrl + '/review/' + reviewId + '/edit' : detailUrl;
 
-    const post = await board.getPost(postId);
-    const oldReview = isEdit ? await board.getReview(reviewId) : null;
+    const post = await database.getPost(postId);
+    const oldReview = isEdit ? await database.getReview(reviewId) : null;
 
        // The game must exist and, when editing, the review must be for that game
     if (!post || (isEdit && oldReview?.postId.toString() !== postId)) {
@@ -415,7 +415,7 @@ async function saveReview(req, res) {
 
     // Editing: AJAX gets the updated review as JSON
     if (isEdit) {
-        await board.updateReview(reviewId, fields);
+        await database.updateReview(reviewId, fields);
         if (isAjax(req)) return sendReviewHtml(res, { ...oldReview, ...fields }, postId);
 
         return showMessage(res, 'Reseña actualizada', 'La reseña ha sido actualizada correctamente.',
@@ -424,7 +424,7 @@ async function saveReview(req, res) {
 
     // Creating: AJAX gets the new review (with its _id) as JSON
     const newReview = { ...fields, postId: post._id };
-    const result = await board.addReview(newReview);
+    const result = await database.addReview(newReview);
     if (isAjax(req)) return sendReviewHtml(res, { ...newReview, _id: result.insertedId }, postId);
 
     showMessage(res, 'Reseña creada', 'La reseña ha sido creada correctamente.', detailUrl, 'Volver al juego');
@@ -439,7 +439,7 @@ router.get('/post/:id/review/check-source', async (req, res) => {
     const source = typeof req.query.source === 'string' ? req.query.source.trim() : '';
     const reviewId = typeof req.query.reviewId === 'string' ? req.query.reviewId : '';
 
-    const existing = source ? await board.getReviewBySource(req.params.id, source) : null;
+    const existing = source ? await database.getReviewBySource(req.params.id, source) : null;
     const available = !existing || existing._id.toString() === reviewId;
 
     res.json({ available });
@@ -448,7 +448,7 @@ router.get('/post/:id/review/check-source', async (req, res) => {
 router.post('/post/:id/review/:reviewId/delete', async (req, res) => {
 
     const detailUrl = `/post/${req.params.id}`;
-    const review = await board.deleteReview(req.params.reviewId);
+    const review = await database.deleteReview(req.params.reviewId);
 
     if (!review) {
         if (isAjax(req)) return res.status(404).json({ errors: ['La reseña no existe.'] });
@@ -467,7 +467,7 @@ router.post('/post/:id/review/:reviewId/delete', async (req, res) => {
 // Returns the edit form of a review (HTML inside a JSON), so the detail page can edit it in place
 router.get('/post/:id/review/:reviewId/edit', async (req, res) => {
 
-    const review = await board.getReview(req.params.reviewId);
+    const review = await database.getReview(req.params.reviewId);
 
     if (!review || review.postId.toString() !== req.params.id) {
         return res.status(404).json({ errors: ['La reseña no existe.'] });
@@ -487,24 +487,24 @@ router.post('/post/:id/review/:reviewId/edit', upload.single('image'), saveRevie
 
 router.get('/post/:id/review/:reviewId/image', async (req, res) => {
 
-    const review = await board.getReview(req.params.reviewId);
+    const review = await database.getReview(req.params.reviewId);
 
     if (!review?.imageFilename) {
         return showError(res, ['La reseña no tiene imagen.'], `/post/${req.params.id}`, 'Volver al juego');
     }
 
-    res.download(board.UPLOADS_FOLDER + '/' + review.imageFilename);
+    res.download(database.UPLOADS_FOLDER + '/' + review.imageFilename);
 });
 
-// Returns the cards for ONE page of games (for the "Load More" button)
+// Returns the cards for ONE page of games (used by the infinite scroll)
 router.get('/games', async (req, res) => {
 
     const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
     const genre = typeof req.query.genre === 'string' ? req.query.genre.trim() : '';
     const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
 
-    const total = await board.countPosts({ search, genre });
-    const posts = await board.getPostsPage({
+    const total = await database.countPosts({ search, genre });
+    const posts = await database.getPostsPage({
         search,
         genre,
         skip: (page - 1) * POSTS_PER_PAGE,
