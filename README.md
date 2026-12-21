@@ -335,6 +335,17 @@ https://youtu.be/wFc2vjubwxs
       - [I am adding the functions checkTitle and titleIsTaken to post_form.js](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/de2f6d97476cf3408651070350556f85b8537875)
       - [marking of the error dialog box for the game form](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/8ae78123a06e2e6525ccbdfb2eb31f3381207816)
       - [I am adding the markup for a loading indicator (spinner) to the "Save" button on the game form.](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/eb0eafa7063a110914ddd5d7448bd95e01bde3a5)
+#### Leonardo Di Salvo Alonso
+    - I worked on the game detail page, turning its main actions into AJAX: deleting the game (with a confirmation dialog, a spinner on the button and a redirect to the main page) and creating a review, which is added at the end of the list without reloading the page.
+    - I implemented the in-place edit of reviews: the Edit button turns the review card into its form, Cancel restores the card and Save replaces it with the updated one. This let us remove the edit_review.html page.
+    - On the server, I made the game and review routes answer with JSON when the request comes from AJAX, added the check-source route to validate that a source is not repeated for the same game, and added the Bootstrap error dialog used when the server returns an error.
+    - The files I worked the most on are: show_game.js, show_game.html, router.js, review_form.html and review_item.html.
+- My most significant commits are:
+  - [Detail: delete game with confirmation dialog, AJAX and spinner](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/d525da46bc30d1aef91d974f2358bb74a232e91d)
+  - [Reviews: JSON rsponses for AJAX and source availability check](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/cf7369663edf1a162033f151233832d337f119b0)
+  - [Reviews: client validation with Bootstrap, JavaScript and AJAX source check](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/96edf805cf43460b2a47eb97cae00786d009c351)
+  - [Reviews: create with AJAX and add the card to the list without reloading](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/b98525ce2d3cd6563bee21011d8761edca4a4555)
+  -[Reviews: edit in place in the detail page with AJAX](https://github.com/CodeURJC-FW-2026-27/webapp12/commit/829d6cb40f7448b2b976394d12d6f52bc3a79366)
 
        
 
