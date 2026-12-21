@@ -27,7 +27,8 @@ async function loadMore() {
     }
 }
 
-// If there is no sentinel (no games remaining from the start), we do nothinglet observer;
+// If there is no sentinel (no games remaining from the start), we do nothing
+// let observer;
 if (sentinel) {
     observer = new IntersectionObserver((entries) => {
         if (entries[0].isIntersecting) loadMore();
