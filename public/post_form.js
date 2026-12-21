@@ -2,8 +2,8 @@ const form = document.getElementById('post-form');
 
 
 
-// ---------- Validación de cada campo ----------
-// Cada función devuelve el mensaje de error, o '' si el campo está bien
+// ---------- Validation of each field ----------
+// Each function returns the error message, or '' if the field is valid
 
 function validateTitle() {
     const title = form.Title.value.trim();
@@ -113,7 +113,7 @@ async function sendForm() {
 
 // ---------- When pressing Save ----------
 form.addEventListener('submit',async (event) => {
-    event.preventDefault(); // Evita el envío por defecto para poder validar primero
+    event.preventDefault(); // Avoid the default submission to be able to validate first
 
     const results = [
         await checkTitle(),

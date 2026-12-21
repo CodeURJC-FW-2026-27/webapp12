@@ -130,7 +130,7 @@ function buildUrl({ search, genre, page }) {
     return query ? '/?' + query : '/';
 }
 
-// El cliente envía esta cabecera cuando envía el formulario mediante AJAX (fetch)
+// the client sends this header when submitting the form via AJAX (fetch)
 function isAjax(req) {
 
     return req.get('X-Requested-With') === 'fetch';
@@ -496,7 +496,7 @@ router.get('/post/:id/review/:reviewId/image', async (req, res) => {
     res.download(board.UPLOADS_FOLDER + '/' + review.imageFilename);
 });
 
-// Devuelve las tarjetas de UNA página de juegos (para el botón "Load More")
+// Returns the cards for ONE page of games (for the "Load More" button)
 router.get('/games', async (req, res) => {
 
     const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
@@ -511,7 +511,7 @@ router.get('/games', async (req, res) => {
         limit: POSTS_PER_PAGE
     });
 
-    // Renderizamos games.html a texto (sin enviarlo) para meterlo en un JSON
+    // Render the games.html template to a string (without sending it) to include in a JSON response
     res.render('games', { posts }, (err, html) => {
         if (err) return res.status(500).json({ error: err.message });
         res.json({ html, hasMore: page * POSTS_PER_PAGE < total });
